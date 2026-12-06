@@ -26,6 +26,7 @@ import '../css/app/tables.css';
 import '../css/app/bs-overrides.css';
 import '../css/app/treeview.css';
 import '../css/app/images.css';
+import '../css/app/modern.css';
 
 // start the Stimulus application
 import '../stimulus_bootstrap';

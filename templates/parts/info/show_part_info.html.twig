@@ -14,6 +14,9 @@
 
 {% endblock %}
 
+{# The modern theme shows the part identity in its own page header instead of a coloured card header #}
+{% block card_header %}{% if not modern_ui %}{{ parent() }}{% endif %}{% endblock %}
+
 {% block card_title %}
     <span>
         <i class="fa {{ part.favorite ? 'fa-star' : 'fa-info-circle'}} fa-fw" aria-hidden="true"></i>
@@ -31,6 +34,9 @@
 {% endblock %}
 
 {% block card_content %}
+    {% if modern_ui %}
+        {% include "parts/info/_header_modern.html.twig" %}
+    {% else %}
     <div class="row">
         <div class="col col-md-3 mt-auto mb-auto">
             {% include "parts/info/_picture.html.twig" %}
@@ -45,6 +51,7 @@
             {% include "parts/info/_sidebar.html.twig" %}
         </div>
     </div>
+    {% endif %}
 
     {# All tabs of this page, in the order they are shown in the tab bar. The keys are the IDs of the tab panes. #}
     {% set has_parameters = part.parameters is not empty or description_params is not empty or comment_params is not empty %}
@@ -75,7 +82,7 @@
     {% endif %}
 
     <div class="" {{ stimulus_controller('pages/part_info_tabs') }}>
-        <ul class="nav nav-tabs" id="partTab" role="tablist">
+        <ul class="nav nav-tabs part-info-tabs" id="partTab" role="tablist">
             {% if combined is not empty %}
                 {# The href contains the IDs of all combined panes, bootstrap just toggles the first one,
                    the others are handled by the part_info_tabs controller #}

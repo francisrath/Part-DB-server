@@ -1,7 +1,15 @@
 {% import "vars.macro.twig" as vars %}
 
+{# The theme is determined here (and not only for the stylesheets), so that the layout can adapt to it #}
+{% if app.user.theme is not defined or app.user.theme is null  %}
+    {% set theme = settings_instance('customization').theme %}
+{% else %}
+    {% set theme = app.user.theme %}
+{% endif %}
+{% set modern_ui = theme == 'modern' %}
+
 <!DOCTYPE html>
-<html lang="{{ app.request.locale | replace({"_": "-"}) }}"
+<html lang="{{ app.request.locale | replace({"_": "-"}) }}" class="theme-{{ theme|default('bootstrap') }}"
     {#  For the UX translator, just use the language part (before the _. should be 2 chars), otherwise it finds no translations #}
       data-symfony-ux-translator-locale="{{ app.request.locale|u.truncate(2)  }}">
 <head>
@@ -45,12 +53,6 @@
 
 
 
-        {% if app.user.theme is not defined or app.user.theme is null  %}
-            {% set theme = settings_instance('customization').theme %}
-        {% else %}
-            {% set theme = app.user.theme %}
-        {% endif %}
-
         {% if theme and theme in available_themes and encore_entry_exists('theme_' ~ theme) %}
             {{ encore_entry_link_tags('theme_' ~ theme) }}
         {% else %}
@@ -83,6 +85,9 @@
     try {
         if (localStorage.getItem('hide_sidebar') === 'true') {
             document.documentElement.classList.add('sidebar-hidden');
+        }
+        if (localStorage.getItem('density') === 'compact') {
+            document.documentElement.setAttribute('data-density', 'compact');
         }
     } catch (e) {}
 </script>

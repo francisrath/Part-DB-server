@@ -2381,6 +2381,24 @@ If you have done this incorrectly or if a computer is no longer trusted, you can
         <target>Darkmode</target>
       </segment>
     </unit>
+    <unit id="dNs7Qa1" name="ui.density">
+      <segment state="translated">
+        <source>ui.density</source>
+        <target>Density</target>
+      </segment>
+    </unit>
+    <unit id="dNs7Qa2" name="ui.density.comfortable">
+      <segment state="translated">
+        <source>ui.density.comfortable</source>
+        <target>Comfortable</target>
+      </segment>
+    </unit>
+    <unit id="dNs7Qa3" name="ui.density.compact">
+      <segment state="translated">
+        <source>ui.density.compact</source>
+        <target>Compact</target>
+      </segment>
+    </unit>
     <unit id="M9HeRcF" name="user.language_select">
       <segment state="translated">
         <source>user.language_select</source>

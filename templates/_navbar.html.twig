@@ -182,6 +182,15 @@
                                 <label class="btn btn-outline-secondary" for="darkmode-auto" title="{% trans %}ui.darkmode.auto{% endtrans %}"><i class="fa-solid fa-circle-half-stroke"></i></label>
                             </div>
                         </div>
+                        <div class="px-4 pt-2 pb-0 d-flex justify-content-between align-items-baseline">
+                            <span class="me-2">{% trans %}ui.density{% endtrans %}</span>
+                            <div class="btn-group" role="group" {{ stimulus_controller('common/density') }}>
+                                <input type="radio" class="btn-check" name="density" id="density-comfortable" autocomplete="off" value="comfortable" checked {{ stimulus_action('common/density', 'change') }}>
+                                <label class="btn btn-outline-secondary" for="density-comfortable" title="{% trans %}ui.density.comfortable{% endtrans %}"><i class="fa-solid fa-grip-lines"></i></label>
+                                <input type="radio" class="btn-check" name="density" id="density-compact" autocomplete="off" value="compact" {{ stimulus_action('common/density', 'change') }}>
+                                <label class="btn btn-outline-secondary" for="density-compact" title="{% trans %}ui.density.compact{% endtrans %}"><i class="fa-solid fa-bars"></i></label>
+                            </div>
+                        </div>
                         <li role="separator" class="dropdown-divider"></li>
                         <h6 class="dropdown-header">{% trans %}user.language_select{% endtrans %}</h6>
                         <div id="locale-select-menu">

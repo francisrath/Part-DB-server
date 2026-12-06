@@ -1,0 +1,182 @@
+{% import "helper.twig" as helper %}
+{% import "label_system/dropdown_macro.html.twig" as label_dropdown %}
+
+{# Header of the part info page in the modern theme: picture, identity, actions and the key facts as tiles #}
+<div class="part-header">
+    <div class="part-header-picture">
+        {% include "parts/info/_picture.html.twig" %}
+        {% include "tools/component_image_generator/_generate_modal.html.twig" %}
+    </div>
+
+    <div class="part-header-main">
+        <div class="part-header-path text-body-secondary">
+            {{ helper.structural_entity_link(part.category) }}
+        </div>
+
+        <div class="d-flex flex-wrap align-items-start gap-2">
+            <h1 class="part-header-title me-auto" title="{% trans %}name.label{% endtrans %}">
+                {% if part.favorite %}<i class="fas fa-star text-warning fa-xs" aria-hidden="true"></i>{% endif %}
+                {{ part.name }}
+            </h1>
+
+            <div class="part-header-actions d-flex flex-wrap gap-2">
+                {% if timeTravel is not null %}
+                    <a class="btn btn-outline-secondary" href="{{ entity_url(part, 'info') }}">
+                        <i class="fas fa-fw fa-arrow-left"></i> {% trans %}part.back_to_info{% endtrans %}
+                    </a>
+                {% elseif is_granted('edit', part) %}
+                    <a class="btn btn-primary" href="{{ entity_url(part, 'edit') }}">
+                        <i class="fas fa-fw fa-pen"></i> {% trans %}part.edit.btn{% endtrans %}
+                    </a>
+                {% endif %}
+                {{ label_dropdown.profile_dropdown('part', part.id, true, 'btn-outline-secondary') }}
+            </div>
+        </div>
+
+        <div class="part-header-subtitle text-body-secondary">
+            {% if part.manufacturer %}
+                {% if part.manufacturer.id is not null %}
+                    <a class="link-body-emphasis" href="{{ entity_url(part.manufacturer, 'list_parts') }}">{{ part.manufacturer.name }}</a>
+                {% else %}
+                    {{ part.manufacturer.name }}
+                {% endif %}
+            {% endif %}
+            {% if part.manufacturerProductNumber %}
+                <span class="mx-1">·</span>
+                {% if part.manufacturerProductUrl %}
+                    <a class="link-external font-monospace" href="{{ part.manufacturerProductUrl }}" rel="noopener" target="_blank">{{ part.manufacturerProductNumber }}</a>
+                {% else %}
+                    <span class="font-monospace">{{ part.manufacturerProductNumber }}</span>
+                {% endif %}
+            {% endif %}
+            <span class="mx-1">·</span>
+            <span title="{% trans %}id.label{% endtrans %}">#{{ part.id }}</span>
+            {% if part.ipn is not empty %}
+                <span class="mx-1">·</span>
+                <span class="font-monospace" title="{% trans %}part.edit.ipn{% endtrans %}">{{ part.ipn }}</span>
+            {% endif %}
+        </div>
+
+        {% if part.description is not empty %}
+            <div class="part-header-description">{{ part.description|format_markdown(true) }}</div>
+        {% endif %}
+
+        <div class="part-header-badges d-flex flex-wrap gap-1 align-items-center">
+            {{ helper.m_status_to_badge(part.manufacturingStatus) }}
+            {% if part.needsReview %}
+                <span class="badge bg-warning"><i class="fas fa-ambulance fa-fw"></i> {% trans %}part.needs_review.badge{% endtrans %}</span>
+            {% endif %}
+            {% if part.obsolete %}
+                <span class="badge bg-danger"><i class="fas fa-ghost fa-fw"></i> {% trans %}part.obsolete.badge{% endtrans %}</span>
+            {% endif %}
+            {% if part.partCustomState is not null %}
+                <span class="badge {{ part.partCustomState.badgeClass }}" title="{{ type_label("part_custom_state") }}"><i class="fas fa-tools fa-fw"></i> {{ part.partCustomState.name }}</span>
+            {% endif %}
+            {% if part.tags is not empty %}
+                {{ helper.string_to_tags(part.tags) }}
+            {% endif %}
+        </div>
+
+        {% if timeTravel is not null %}
+            <div class="alert alert-info py-2 mt-2 mb-0">{% trans with {'%timestamp%': timeTravel|format_datetime('short')} %}part.info.timetravel_hint{% endtrans %}</div>
+        {% endif %}
+        {% if part.projectBuildPart %}
+            <div class="alert alert-secondary py-2 mt-2 mb-0">{% trans %}part.info.projectBuildPart.hint{% endtrans %}: <a href="{{ entity_url(part.builtProject) }}">{{ part.builtProject.name }}</a></div>
+        {% endif %}
+    </div>
+</div>
+
+{# Key facts #}
+{% set min_order_amount = pricedetail_helper.minOrderAmount(part) %}
+{% set max_order_amount = pricedetail_helper.maxDiscountAmount(part) %}
+{% set max_order_price = pricedetail_helper.calculateAvgPrice(part, max_order_amount, app.user.currency ?? null) %}
+{% set min_order_price = pricedetail_helper.calculateAvgPrice(part, min_order_amount, app.user.currency ?? null) %}
+{% set low_stock = part.notEnoughInstock and not part.amountUnknown %}
+
+<div class="part-facts">
+    <div class="part-fact {% if low_stock %}part-fact-danger{% endif %}">
+        <div class="part-fact-label">{% trans %}instock.label{% endtrans %}</div>
+        <div class="part-fact-value">
+            {% if not part.amountUnknown %}
+                {{ part.amountSum | format_amount(part.partUnit) }}
+            {% elseif part.amountSum == 0.0 %}
+                ?
+            {% else %}
+                ≥{{ part.amountSum | format_amount(part.partUnit) }}
+            {% endif %}
+        </div>
+        <div class="part-fact-hint">
+            {% trans %}mininstock.label{% endtrans %}: {{ part.minAmount | format_amount(part.partUnit) }}
+            {% if part.expiredAmountSum > 0 %}· +{{ part.expiredAmountSum }} {% trans %}part_lots.is_expired{% endtrans %}{% endif %}
+        </div>
+    </div>
+
+    <div class="part-fact">
+        <div class="part-fact-label">{% trans %}part_lots.storage_location{% endtrans %}</div>
+        <div class="part-fact-value part-fact-value-sm">
+            {% set locations = [] %}
+            {% for lot in part.partLots %}
+                {% if lot.storageLocation and lot.storageLocation not in locations %}
+                    {% set locations = locations|merge([lot.storageLocation]) %}
+                {% endif %}
+            {% endfor %}
+            {% for location in locations|slice(0, 2) %}
+                <a href="{{ entity_url(location, 'list_parts') }}">{{ location.name }}</a>{% if not loop.last %}, {% endif %}
+            {% else %}
+                <span class="text-body-secondary">–</span>
+            {% endfor %}
+        </div>
+        <div class="part-fact-hint">
+            {% if locations|length > 2 %}+{{ locations|length - 2 }} · {% endif %}{{ part.partLots|length }} {% trans %}part.part_lots.label{% endtrans %}
+        </div>
+    </div>
+
+    <div class="part-fact">
+        <div class="part-fact-label">{% trans %}footprint.label{% endtrans %}</div>
+        <div class="part-fact-value part-fact-value-sm">
+            {% if part.footprint %}
+                <a href="{{ entity_url(part.footprint, 'list_parts') }}">{{ part.footprint.name }}</a>
+            {% else %}
+                <span class="text-body-secondary">–</span>
+            {% endif %}
+        </div>
+        {% if part.mass %}
+            <div class="part-fact-hint">{{ part.mass | format_si("g") }}</div>
+        {% endif %}
+    </div>
+
+    <div class="part-fact">
+        <div class="part-fact-label">{% trans %}part.avg_price.label{% endtrans %}</div>
+        <div class="part-fact-value part-fact-value-sm">
+            {% if max_order_price is not null %}
+                {{ max_order_price | format_money(app.user.currency ?? null) }}
+            {% else %}
+                <span class="text-body-secondary">–</span>
+            {% endif %}
+        </div>
+        {% if max_order_price is not null and min_order_price is not null and min_order_amount < max_order_amount %}
+            <div class="part-fact-hint">
+                {{ min_order_price | format_money(app.user.currency ?? null) }} @ {{ min_order_amount | format_amount(part.partUnit) }}
+                · {{ max_order_price | format_money(app.user.currency ?? null) }} @ {{ max_order_amount | format_amount(part.partUnit) }}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="part-fact">
+        <div class="part-fact-label">{% trans %}lastModified{% endtrans %}</div>
+        <div class="part-fact-value part-fact-value-sm">{{ part.lastModified ? part.lastModified|format_datetime('short', 'none') : '–' }}</div>
+        <div class="part-fact-hint">{% trans %}createdAt{% endtrans %}: {{ part.addedDate ? part.addedDate|format_datetime('short', 'none') : '–' }}</div>
+    </div>
+</div>
+
+{% set _external_links = external_part_links(part) %}
+{% if _external_links is not empty %}
+    <div class="mb-3 d-flex flex-wrap gap-1">
+        {% for link in _external_links %}
+            <a class="btn btn-sm btn-outline-secondary" href="{{ link.url }}"
+               {% if link.openInNewTab %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                <i class="{{ link.iconClass }} fa-fw"></i> {{ link.name }}
+            </a>
+        {% endfor %}
+    </div>
+{% endif %}
